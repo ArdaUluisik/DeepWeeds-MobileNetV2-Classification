@@ -1,0 +1,6 @@
+﻿Dataset/
+DeepWeeds_VeriSeti/
+*.pth
+*.zip
+__pycache__/
+.spyproject/
