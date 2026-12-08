@@ -28,7 +28,7 @@ KALIN    = "\033[1m"
 SIFIRLA  = "\033[0m"
 
 #%%
-# NOT: DROPOUT ve WEIGHT_DECAY kodda kullanılmıyor (model varsayılan dropout'u, weight decay = 0)
+
 DROPOUT = 0.5
 LR = 1e-4
 EPOCH = 15
@@ -59,7 +59,6 @@ if not os.path.exists(HEDEF_KLASOR):
     df["Species"] = df["Species"].astype(str).str.strip().str.replace(" ", "_")
     df["grp"] = df["grp"].astype(str).str.strip().str.lower()
 
-    # Bölümleri ayır
     train_df = df[df["grp"] == "train"].reset_index(drop=True)
     val_df = df[df["grp"] == "val"].reset_index(drop=True)
     test_df = df[df["grp"] == "test"].reset_index(drop=True)
@@ -69,7 +68,6 @@ if not os.path.exists(HEDEF_KLASOR):
     print("Validation:", len(val_df))
     print("Test:", len(test_df))
 
-    # ImageFolder için klasörleri oluştur
     bolumler = {
         "train": train_df,
         "val": val_df,
@@ -117,7 +115,7 @@ else:
     print(f"'{HEDEF_KLASOR}' klasörü zaten mevcut, hazırlama adımı atlandı.")
 
 #%%
-# Dönüşümler (augmentation yok, sadece ToTensor + ImageNet normalizasyonu)
+
 egitim_donusum = transforms.Compose([
     transforms.ToTensor(),
     transforms.Normalize(mean=[0.485, 0.456, 0.406],
@@ -137,7 +135,7 @@ test_donusum = transforms.Compose([
 ])
 
 #%%
-# VERİ SETLERİNİ YÜKLEME
+
 ana_dizin = HEDEF_KLASOR
 
 egitim_seti = datasets.ImageFolder(
@@ -155,7 +153,6 @@ test_seti = datasets.ImageFolder(
     transform=test_donusum
 )
 
-# Metadata dosyasından sınıf eşleşmelerini al
 metadata = pd.read_csv("metadata.csv")
 metadata.columns = [c.strip() for c in metadata.columns]
 
@@ -171,7 +168,6 @@ metadata["Species"] = (
 
 metadata["Label"] = metadata["Label"].astype(int)
 
-# Species -> Label eşleşmesi
 sinif_eslesmesi = (
     metadata[["Species", "Label"]]
     .drop_duplicates()
@@ -179,14 +175,11 @@ sinif_eslesmesi = (
     .to_dict()
 )
 
-# Her bölüm için metadata.csv'deki satır sırası (arkadaşın kodundaki veri sırasıyla aynı olsun diye)
 csv_sirasi = {}
 for grp_adi in ["train", "val", "test"]:
     dosyalar = metadata[metadata["grp"] == grp_adi]["Filename"].tolist()
     csv_sirasi[grp_adi] = {dosya: i for i, dosya in enumerate(dosyalar)}
 
-
-# ImageFolder etiketlerini Label sırasına dönüştür ve örnekleri CSV sırasına diz
 def etiketleri_duzenle(veri_seti, grp_adi):
 
     yeni_samples = []
@@ -199,7 +192,6 @@ def etiketleri_duzenle(veri_seti, grp_adi):
 
         yeni_samples.append((yol, yeni_etiket))
 
-    # ImageFolder sınıf klasörüne göre sıralar; CSV sırasına çeviriyoruz
     yeni_samples.sort(key=lambda s: csv_sirasi[grp_adi][os.path.basename(s[0])])
 
     veri_seti.samples = yeni_samples
@@ -215,7 +207,6 @@ def etiketleri_duzenle(veri_seti, grp_adi):
             key=lambda x: x[1]
         )
     ]
-
 
 etiketleri_duzenle(egitim_seti, "train")
 etiketleri_duzenle(val_seti, "val")
@@ -242,7 +233,6 @@ for i, sinif in enumerate(class_names):
     print(f"{sinif:<25} | {train_sayilari[i]:>6} | {val_sayilari[i]:>5} | {test_sayilari[i]:>5} | {toplam:>6}")
 print("-" * 58 + "\n")
 
-# Shuffle sırası model başlatmadan bağımsız olsun diye ayrı, sabit seed'li generator
 shuffle_generator = torch.Generator()
 shuffle_generator.manual_seed(seed)
 
@@ -261,7 +251,6 @@ model = models.mobilenet_v2(weights="DEFAULT")
 
 giris_ozellik = model.classifier[1].in_features
 
-# Sınıflandırıcı başlangıç ağırlıkları aynı olsun diye head'den hemen önce seed'i tekrar sabitle
 torch.manual_seed(seed)
 torch.cuda.manual_seed_all(seed)
 model.classifier[1] = nn.Linear(giris_ozellik, num_classes)
@@ -354,9 +343,7 @@ print(f"\n{YESIL_BG} Toplam Eğitim Süresi: {(time.time() - start_time) / 60:.2
 #%%
 epochs_range = range(1, EPOCH + 1)
 
-# ==========================================================
 # 1. GRAFİK: TRAIN & VAL LOSS
-# ==========================================================
 plt.figure(figsize=(10, 5))
 plt.plot(epochs_range, history['train_loss'], label='Train Loss', marker='o')
 plt.plot(epochs_range, history['val_loss'], label='Val Loss', marker='s')
@@ -369,9 +356,8 @@ plt.tight_layout()
 plt.savefig(os.path.join(save_dir, 'train_val_loss.png'), dpi=300)
 plt.show()
 
-# ==========================================================
+
 # 2. GRAFİK: TRAIN & VAL ACCURACY
-# ==========================================================
 plt.figure(figsize=(10, 5))
 plt.plot(epochs_range, [a * 100 for a in history['train_acc']], label='Train Accuracy (%)', marker='o')
 plt.plot(epochs_range, [a * 100 for a in history['val_acc']], label='Val Accuracy (%)', marker='s')
@@ -384,9 +370,8 @@ plt.tight_layout()
 plt.savefig(os.path.join(save_dir, 'train_val_accuracy.png'), dpi=300)
 plt.show()
 
-# ==========================================================
+
 # 3. TEST DEĞERLENDİRMESİ VE CONFUSION MATRIX
-# ==========================================================
 model.load_state_dict(torch.load(MODEL_ADI, map_location=device))
 model.eval()
 
