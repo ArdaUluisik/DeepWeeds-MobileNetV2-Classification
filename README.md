@@ -15,7 +15,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Deney 1 (Baseline)** | MobileNetV2 | SGD (`momentum=0.0`) | `1e-3` | 16 | `0.3750` (Epoch 15) | **%86.92** | **%81.74** |
 | **Deney 2** | MobileNetV2 | Adam (`weight_decay=0.0`) | `1e-4` | 16 | `0.2122` (Epoch 5) | **%92.80** | **%90.41** |
-| **Deney 3** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | 16 | `0.2219` (Epoch 3) | **%91.49** | **%88.50** |
+| **Deney 3** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | 16 | `0.2104` (Epoch 11) | **%92.52** | **%89.10** |
 
 ---
 
@@ -37,7 +37,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 ---
 
 ## Bulgular ve Değerlendirme
-- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 15 epoch boyunca yavaş ve doğrusal bir düşüş sergilerken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-4`, `weight_decay=0.0`) **5. epoch'ta `0.2122` validation loss** ile en yüksek genelleme başarımına (`%92.80` Test Accuracy, `%90.41` Balanced Accuracy) ulaşmıştır.
+- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 15 epoch boyunca yavaş ve doğrusal bir düşüş sergilerken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-4`, `weight_decay=0.0`) **5. epoch'ta `0.2122` validation loss** ile en yüksek test başarımına (`%92.80` Test Accuracy, `%90.41` Balanced Accuracy) ulaşmıştır.
 - **Sınıf Bazlı İyileşme:** SGD'den saf Adam'a geçişte özellikle `parthenium` (`F1: 0.7962` → `0.9515`), `prickly_acacia` (`F1: 0.7946` → `0.9099`) ve `snake_weed` (`F1: 0.7143` → `0.8286`) sınıflarında belirgin ayrım artışı sağlanmıştır.
-- **L2 Weight Decay Etkisi (Deney 3):** Klasik `Adam` optimizasyonuna eklenen `weight_decay=1e-4` parametresi, en düşük validation loss noktasını 5. epoch'tan **3. epoch'a (`0.2219`)** çekerek modelin daha erken checkpoint almasına yol açmış; `chinee_apple` sınıfındaki recall düşüşüyle (`F1: 0.7677`) birlikte test başarımı `%91.49` ve dengeli doğruluk `%88.50` seviyesinde kalmıştır.
-- **Overfitting Gözlemi:** Hem Deney 2 (`%98.99`) hem de Deney 3 (`%99.01`) eğitimlerinde doğruluk ilk birkaç epoch sonrasında %99 bandına ulaşırken doğrulama kaybının yatay/hafif yükselen seyir izlemesi, klasik L2 cezasının tek başına ezberlemeyi durdurmaya yetmediğini ve sonraki aşamalarda **AdamW** ile **Data Augmentation** yaklaşımlarının denenmesi gerektiğini göstermektedir.
+- **L2 Weight Decay Etkisi (Deney 3):** `Adam` optimizasyonuna `weight_decay=1e-4` eklendiğinde en düşük validation loss değeri iyileşerek **11. epoch'ta `0.2104`** seviyesine inmiş; model **`%92.52` Test Accuracy** ve **`%89.10` Balanced Accuracy** elde ederek özellikle `parkinsonia` (`F1: 0.9510`), `prickly_acacia` (`F1: 0.9209`) ve `rubber_vine` (`F1: 0.9215`) sınıflarında yüksek tutarlılık göstermiştir.
+- **Overfitting Gözlemi:** Hem Deney 2 (`%98.99`) hem de Deney 3 (`%99.13`) eğitimlerinde doğruluk %99 bandına ulaşırken doğrulama kaybının `0.21` civarında plato çizmesi, klasik L2 cezasının tek başına ezberlemeyi tam olarak kıramadığını ve sonraki aşamalarda **AdamW** (decoupled weight decay) ile **Data Augmentation** yaklaşımlarının denenmesi gerektiğini göstermektedir.
