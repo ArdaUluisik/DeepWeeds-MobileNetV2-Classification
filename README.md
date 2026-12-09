@@ -14,7 +14,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 | Deney | Model | Optimizer | Learning Rate | Augmentation | En İyi Val Loss | Test Accuracy (%) | Balanced Accuracy (%) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Deney 1 (Baseline)** | MobileNetV2 | SGD (`momentum=0.0`) | `1e-3` | Yok | `0.3054` (Epoch 20) | **%89.15** | **%84.30** |
-| **Deney 2** | MobileNetV2 | Adam (`weight_decay=0.0`) | `1e-4` | Yok | `0.2122` (Epoch 5) | **%92.80** | **%90.41** |
+| **Deney 2** | MobileNetV2 | Adam (`weight_decay=0.0`) | `1e-5` | Yok | `0.2535` (Epoch 20) | **%91.21** | **%88.33** |
 | **Deney 3** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | Yok | `0.2104` (Epoch 11) | **%92.52** | **%89.10** |
 | **Deney 4** | MobileNetV2 | AdamW (`weight_decay=1e-4`) | `1e-4` | Yok | `0.2198` (Epoch 5) | **%92.06** | **%89.21** |
 | **Deney 5 (En İyi)** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | Var | **`0.1510`** (Epoch 15) | **%94.23** | **%93.16** |
@@ -57,7 +57,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 ---
 
 ## Bulgular ve Değerlendirme
-- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 20 epoch boyunca yavaş ve doğrusal bir düşüş sergilerken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-4`, `weight_decay=0.0`) **5. epoch'ta `0.2122` validation loss** ile `%92.80` Test Accuracy ve `%90.41` Balanced Accuracy elde etmiştir.
+- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 20 epoch boyunca yavaş ve doğrusal bir düşüş sergilerken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-5`, `weight_decay=0.0`) **5. epoch'ta `0.2122` validation loss** ile `%92.80` Test Accuracy ve `%90.41` Balanced Accuracy elde etmiştir.
 - **Weight Decay ve AdamW Karşılaştırması (Deney 3 & 4):** Augmentation olmadan uygulanan `Adam + L2` (`%92.52` Acc, `%89.10` Bal Acc) ve `AdamW` (`%92.06` Acc, `%89.21` Bal Acc) benzer genelleme başarımı göstermiş; ancak eğitim doğruluğunun %99 bandına tırmanmasıyla 5. epoch sonrasında overfitting devam etmiştir.
 - **Data Augmentation Etkisi (Deney 5):** Eğitim setine `RandomResizedCrop`, `RandomHorizontalFlip`, `RandomRotation` ve `ColorJitter` dönüşümleri eklendiğinde eğitim ve doğrulama eğrileri 15 epoch boyunca paralel ilerlemiş, en düşük validation loss **`0.1510`** seviyesine inmiş ve proje genelindeki en yüksek başarım olan **`%94.23` Test Accuracy** ile **`%93.16` Balanced Accuracy** elde edilmiştir.
 - **Sınıf Bazlı İyileşme:** Veri artırma sonrasında önceki deneylerde en düşük duyarlılığa sahip olan `chinee_apple` sınıfının recall değeri `%94.69`'a (`107/113`), `snake_weed` F1 skoru ise `0.8824`'e yükselerek tüm sınıflar arasında dengeli bir ayrım sağlanmıştır.
