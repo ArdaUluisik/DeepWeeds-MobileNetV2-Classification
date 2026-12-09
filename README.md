@@ -5,7 +5,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 ## Veri Seti ve Deney Kurulumu
 - **Veri Bölünmesi:** Ortak `metadata.csv` üzerinden stratifiye **%80 Train (14.007) / %10 Validation (1.751) / %10 Test (1.751)**
 - **Ön İşleme:** `224x224` (`Image.BICUBIC`, JPEG kalitesi 95) ve ImageNet normalizasyonu
-- **Donanım & Eğitim:** PyTorch + CUDA (AMP Mixed Precision), `seed = 83`, `Batch Size = 16`, `15 Epoch`
+- **Donanım & Eğitim:** PyTorch + CUDA (AMP Mixed Precision), `seed = 83`, `Batch Size = 16`, `20 Epoch`
 
 ---
 
@@ -57,7 +57,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 ---
 
 ## Bulgular ve Değerlendirme
-- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 15 epoch boyunca yavaş ve doğrusal bir düşüş sergilerken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-4`, `weight_decay=0.0`) **5. epoch'ta `0.2122` validation loss** ile `%92.80` Test Accuracy ve `%90.41` Balanced Accuracy elde etmiştir.
+- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 20 epoch boyunca yavaş ve doğrusal bir düşüş sergilerken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-4`, `weight_decay=0.0`) **5. epoch'ta `0.2122` validation loss** ile `%92.80` Test Accuracy ve `%90.41` Balanced Accuracy elde etmiştir.
 - **Weight Decay ve AdamW Karşılaştırması (Deney 3 & 4):** Augmentation olmadan uygulanan `Adam + L2` (`%92.52` Acc, `%89.10` Bal Acc) ve `AdamW` (`%92.06` Acc, `%89.21` Bal Acc) benzer genelleme başarımı göstermiş; ancak eğitim doğruluğunun %99 bandına tırmanmasıyla 5. epoch sonrasında overfitting devam etmiştir.
 - **Data Augmentation Etkisi (Deney 5):** Eğitim setine `RandomResizedCrop`, `RandomHorizontalFlip`, `RandomRotation` ve `ColorJitter` dönüşümleri eklendiğinde eğitim ve doğrulama eğrileri 15 epoch boyunca paralel ilerlemiş, en düşük validation loss **`0.1510`** seviyesine inmiş ve proje genelindeki en yüksek başarım olan **`%94.23` Test Accuracy** ile **`%93.16` Balanced Accuracy** elde edilmiştir.
 - **Sınıf Bazlı İyileşme:** Veri artırma sonrasında önceki deneylerde en düşük duyarlılığa sahip olan `chinee_apple` sınıfının recall değeri `%94.69`'a (`107/113`), `snake_weed` F1 skoru ise `0.8824`'e yükselerek tüm sınıflar arasında dengeli bir ayrım sağlanmıştır.
