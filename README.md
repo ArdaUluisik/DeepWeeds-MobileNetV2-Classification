@@ -13,7 +13,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 
 | Deney | Model | Optimizer | Learning Rate | Augmentation | En İyi Val Loss | Test Accuracy (%) | Balanced Accuracy (%) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Deney 1 (Baseline)** | MobileNetV2 | SGD (`momentum=0.0`) | `1e-3` | Yok | `0.3750` (Epoch 15) | **%86.92** | **%81.74** |
+| **Deney 1 (Baseline)** | MobileNetV2 | SGD (`momentum=0.0`) | `1e-3` | Yok | `0.3054` (Epoch 20) | **%89.15** | **%84.30** |
 | **Deney 2** | MobileNetV2 | Adam (`weight_decay=0.0`) | `1e-4` | Yok | `0.2122` (Epoch 5) | **%92.80** | **%90.41** |
 | **Deney 3** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | Yok | `0.2104` (Epoch 11) | **%92.52** | **%89.10** |
 | **Deney 4** | MobileNetV2 | AdamW (`weight_decay=1e-4`) | `1e-4` | Yok | `0.2198` (Epoch 5) | **%92.06** | **%89.21** |
