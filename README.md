@@ -5,7 +5,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 ## Veri Seti ve Deney Kurulumu
 - **Veri Bölünmesi:** Ortak `metadata.csv` üzerinden stratifiye **%80 Train (14.007) / %10 Validation (1.751) / %10 Test (1.751)**
 - **Ön İşleme:** `224x224` (`Image.BICUBIC`, JPEG kalitesi 95) ve ImageNet normalizasyonu
-- **Donanım & Eğitim:** PyTorch + CUDA (AMP Mixed Precision), `seed = 83`, `Batch Size = 16`, `20 Epoch` (Deney 1–2) / `15 Epoch` (Deney 3–5)
+- **Donanım & Eğitim:** PyTorch + CUDA (AMP Mixed Precision), `seed = 83`, `Batch Size = 16`, `20 Epoch` (Deney 1–3) / `15 Epoch` (Deney 4–5)
 
 ---
 
@@ -15,7 +15,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Deney 1 (Baseline)** | MobileNetV2 | SGD (`momentum=0.0`) | `1e-3` | Yok | `0.3054` (Epoch 20) | **%89.15** | **%84.30** |
 | **Deney 2** | MobileNetV2 | Adam (`weight_decay=0.0`) | `1e-5` | Yok | `0.2535` (Epoch 20) | **%91.21** | **%88.33** |
-| **Deney 3** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | Yok | `0.2104` (Epoch 11) | **%92.52** | **%89.10** |
+| **Deney 3** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-5` | Yok | `0.2556` (Epoch 20) | **%91.60** | **%88.48** |
 | **Deney 4** | MobileNetV2 | AdamW (`weight_decay=1e-4`) | `1e-4` | Yok | `0.2198` (Epoch 5) | **%92.06** | **%89.21** |
 | **Deney 5 (En İyi)** | MobileNetV2 | Adam (`weight_decay=1e-4`) | `1e-4` | Var | **`0.1510`** (Epoch 15) | **%94.23** | **%93.16** |
 
@@ -28,7 +28,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 | ![SGD Loss](Grafikler/DeepWeeds_SGD/train_val_loss.png) | ![Adam Loss](Grafikler/DeepWeeds_Adam/train_val_loss.png) |
 | ![SGD Accuracy](Grafikler/DeepWeeds_SGD/train_val_accuracy.png) | ![Adam Accuracy](Grafikler/DeepWeeds_Adam/train_val_accuracy.png) |
 
-| Deney 3: Adam (`lr=1e-4`, `wd=1e-4`) | Deney 4: AdamW (`lr=1e-4`, `wd=1e-4`) |
+| Deney 3: Adam (`lr=1e-5`, `wd=1e-4`) | Deney 4: AdamW (`lr=1e-4`, `wd=1e-4`) |
 | :---: | :---: |
 | ![Adam WD Loss](Grafikler/DeepWeeds_Adam_WD/train_val_loss.png) | ![AdamW Loss](Grafikler/DeepWeeds_AdamW/train_val_loss.png) |
 | ![Adam WD Accuracy](Grafikler/DeepWeeds_Adam_WD/train_val_accuracy.png) | ![AdamW Accuracy](Grafikler/DeepWeeds_AdamW/train_val_accuracy.png) |
@@ -46,7 +46,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 | :---: | :---: |
 | ![SGD Confusion Matrix](Grafikler/DeepWeeds_SGD/test_confusion_matrix.png) | ![Adam Confusion Matrix](Grafikler/DeepWeeds_Adam/test_confusion_matrix.png) |
 
-| Deney 3: Adam (`lr=1e-4`, `wd=1e-4`) | Deney 4: AdamW (`lr=1e-4`, `wd=1e-4`) |
+| Deney 3: Adam (`lr=1e-5`, `wd=1e-4`) | Deney 4: AdamW (`lr=1e-4`, `wd=1e-4`) |
 | :---: | :---: |
 | ![Adam WD Confusion Matrix](Grafikler/DeepWeeds_Adam_WD/test_confusion_matrix.png) | ![AdamW Confusion Matrix](Grafikler/DeepWeeds_AdamW/test_confusion_matrix.png) |
 
@@ -57,7 +57,7 @@ Bu projede **DeepWeeds** veri seti (9 sınıf, 17.509 arazi görüntüsü) üzer
 ---
 
 ## Bulgular ve Değerlendirme
-- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 20 epoch boyunca doğrusal ve kararlı bir düşüş sergileyerek `0.3054` validation loss ve `%89.15` Test Accuracy elde ederken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-5`, `weight_decay=0.0`) aşırı uyum (overfitting) göstermeden 20. epoch sonunda **`0.2535` validation loss**, `%91.21` Test Accuracy ve `%88.33` Balanced Accuracy seviyesine ulaşmıştır.
-- **Weight Decay ve AdamW Karşılaştırması (Deney 3 & 4):** Augmentation olmadan uygulanan `Adam + L2` (`%92.52` Acc, `%89.10` Bal Acc) ve `AdamW` (`%92.06` Acc, `%89.21` Bal Acc) benzer genelleme başarımı göstermiş; ancak eğitim doğruluğunun %99 bandına tırmanmasıyla 5. epoch sonrasında overfitting devam etmiştir.
+- **Optimizasyon ve Yakınsama Farkı:** Momentumsuz SGD (`lr=1e-3`) 20 epoch boyunca doğrusal ve kararlı bir düşüş sergileyerek `0.3054` validation loss ve `%89.15` Test Accuracy elde ederken, adaptif öğrenme oranına sahip saf Adam (`lr=1e-5`, `weight_decay=0.0`) aşırı uyum (overfitting) göstermeden 20. epoch sonunda `0.2535` validation loss, `%91.21` Test Accuracy ve `%88.33` Balanced Accuracy seviyesine ulaşmıştır.
+- **Weight Decay ve AdamW Karşılaştırması (Deney 3 & 4):** `lr=1e-5` ve `weight_decay=1e-4` ile 20 epoch eğitilen `Adam + L2` düzenlileştirmesi aşırı uyumu engelleyerek Test Accuracy değerini **`%91.60`** seviyesine yükseltmiştir. `lr=1e-4` ile 15 epoch eğitilen `AdamW` ise `%92.06` Test Accuracy ve `%89.21` Balanced Accuracy elde etmesine karşın 5. epoch sonrasında overfitting eğilimi göstermiştir.
 - **Data Augmentation Etkisi (Deney 5):** Eğitim setine `RandomResizedCrop`, `RandomHorizontalFlip`, `RandomRotation` ve `ColorJitter` dönüşümleri eklendiğinde eğitim ve doğrulama eğrileri paralel ilerlemiş, en düşük validation loss **`0.1510`** seviyesine inmiş ve proje genelindeki en yüksek başarım olan **`%94.23` Test Accuracy** ile **`%93.16` Balanced Accuracy** elde edilmiştir.
 - **Sınıf Bazlı İyileşme:** Veri artırma sonrasında önceki deneylerde en düşük duyarlılığa sahip olan `chinee_apple` sınıfının recall değeri `%94.69`'a (`107/113`), `snake_weed` F1 skoru ise `0.8824`'e yükselerek tüm sınıflar arasında dengeli bir ayrım sağlanmıştır.
