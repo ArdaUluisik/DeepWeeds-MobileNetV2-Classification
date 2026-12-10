@@ -29,8 +29,8 @@ SIFIRLA  = "\033[0m"
 
 #%%
 DROPOUT = 0.5
-LR = 1e-4
-EPOCH = 15
+LR = 5e-5
+EPOCH = 20
 seed = 83
 BATCH_SIZE = 16
 WEIGHT_DECAY = 1e-4
@@ -40,6 +40,7 @@ RESIZE_YONTEM = Image.BICUBIC
 JPEG_KALITE = 95
 
 MODEL_ADI = "En_iyi_model_DeepWeeds_Adam_WD_Aug.pth"
+DENEY_BILGI = f"MobileNetV2 | Optimizer: Adam (wd={WEIGHT_DECAY}) + Data Aug | LR: {LR} | Batch: {BATCH_SIZE} | Epoch: {EPOCH}"
 save_dir = os.path.join("Grafikler", "DeepWeeds_Adam_WD_Aug")
 os.makedirs(save_dir, exist_ok=True)
 
@@ -348,29 +349,37 @@ print(f"\n{YESIL_BG} Toplam Eğitim Süresi: {(time.time() - start_time) / 60:.2
 
 #%%
 epochs_range = range(1, EPOCH + 1)
-
+best_epoch = int(np.argmin(history['val_loss'])) + 1
+best_val_acc = history['val_acc'][best_epoch - 1] * 100
 
 # 1. GRAFİK: TRAIN & VAL LOSS
-plt.figure(figsize=(10, 5))
+plt.figure(figsize=(10, 5.5))
 plt.plot(epochs_range, history['train_loss'], label='Train Loss', marker='o')
 plt.plot(epochs_range, history['val_loss'], label='Val Loss', marker='s')
-plt.title('Train ve Validation Loss Değişimi')
+plt.axvline(x=best_epoch, color='green', linestyle='--', alpha=0.75,
+            label=f'En İyi Model (Epoch {best_epoch}: {best_val_loss:.4f})')
+plt.suptitle('Train ve Validation Loss Değişimi', fontsize=13, fontweight='bold', y=0.98)
+plt.title(DENEY_BILGI, fontsize=10, color='#333333', pad=10)
 plt.xlabel('Epoch')
 plt.ylabel('Loss')
+plt.xticks(epochs_range)
 plt.legend()
 plt.grid(True, linestyle='--', alpha=0.6)
 plt.tight_layout()
 plt.savefig(os.path.join(save_dir, 'train_val_loss.png'), dpi=300)
 plt.show()
 
-
 # 2. GRAFİK: TRAIN & VAL ACCURACY
-plt.figure(figsize=(10, 5))
+plt.figure(figsize=(10, 5.5))
 plt.plot(epochs_range, [a * 100 for a in history['train_acc']], label='Train Accuracy (%)', marker='o')
 plt.plot(epochs_range, [a * 100 for a in history['val_acc']], label='Val Accuracy (%)', marker='s')
-plt.title('Train ve Validation Accuracy Değişimi')
+plt.axvline(x=best_epoch, color='green', linestyle='--', alpha=0.75,
+            label=f'En İyi Model (Epoch {best_epoch}: %{best_val_acc:.2f})')
+plt.suptitle('Train ve Validation Accuracy Değişimi', fontsize=13, fontweight='bold', y=0.98)
+plt.title(DENEY_BILGI, fontsize=10, color='#333333', pad=10)
 plt.xlabel('Epoch')
 plt.ylabel('Accuracy (%)')
+plt.xticks(epochs_range)
 plt.legend()
 plt.grid(True, linestyle='--', alpha=0.6)
 plt.tight_layout()
@@ -408,12 +417,11 @@ print(classification_report(all_labels, all_preds, target_names=class_names, dig
 cm = confusion_matrix(all_labels, all_preds)
 disp = ConfusionMatrixDisplay(confusion_matrix=cm, display_labels=class_names)
 
-fig, ax = plt.subplots(figsize=(9.5, 8))
+fig, ax = plt.subplots(figsize=(9.5, 8.5))
 disp.plot(cmap='Blues', ax=ax, values_format='d', xticks_rotation=35)
-plt.title(f'Test Confusion Matrix (Acc: %{test_acc*100:.2f} | Bal Acc: %{bal_acc*100:.2f})', fontsize=13, fontweight='bold')
+plt.suptitle(f'Test Confusion Matrix (Acc: %{test_acc*100:.2f} | Bal Acc: %{bal_acc*100:.2f})', fontsize=13, fontweight='bold', y=0.98)
+plt.title(DENEY_BILGI, fontsize=10, color='#333333', pad=10)
 plt.tight_layout()
 plt.savefig(os.path.join(save_dir, 'test_confusion_matrix.png'), dpi=300)
 plt.show()
-
-
 
